@@ -1,3 +1,4 @@
+from .schemas import response_format
 import json
 import os
 import time
@@ -8,8 +9,8 @@ def call(prompt: str, config: dict) -> dict:
     body = dict(
         model=config["model"],
         temperature=config["temperature"],
-        max_tokens=config["max_tokens"],
-        response_format={"type": "json_object"},
+        max_completion_tokens=config["max_tokens"],
+        response_format=response_format(config.get("explanation_first", False)),
         messages=[{"role": "user", "content": prompt}],
     )
     headers = {"Content-Type": "application/json"}

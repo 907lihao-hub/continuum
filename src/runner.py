@@ -57,5 +57,7 @@ def run(tasks: list[dict], conditions: list[str], config: dict, folder: Path) ->
             task["task_id"],
             result["error_type"] or "correct",
         )
-        if row.get("api_error") in ("HTTP 401", "HTTP 403"):
-            raise RuntimeError("Check API credentials")
+        if row.get("api_error") == "HTTP 401":
+            raise SystemExit("HTTP 401. Authentication failed. Check the full secret key and project access.")
+        if row.get("api_error") == "HTTP 403":
+            raise SystemExit("HTTP 403. Access denied. Check project and model permissions.")

@@ -7,4 +7,3 @@ __pycache__/
 .ruff_cache/
 experiments/results/*
 !experiments/results/.gitkeep
-!experiments/results/pilot/

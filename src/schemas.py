@@ -24,3 +24,31 @@ def parse(raw: str) -> dict:
         raise ValueError("confidence outside [0,1] or nonnumeric")
     obj["model_answer"] = obj.pop("answer")
     return obj
+
+
+def response_format(explanation_first: bool = False) -> dict:
+    properties = {
+        "answer": {"type": "string"},
+        "short_explanation": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "uncertainty": {"type": "string"},
+        "needs_verification": {"type": "boolean"},
+    }
+    if explanation_first:
+        properties = {
+            "short_explanation": properties["short_explanation"],
+            **properties,
+        }
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "continuum_answer",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": properties,
+                "required": list(properties),
+                "additionalProperties": False,
+            },
+        },
+    }

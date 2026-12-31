@@ -13,7 +13,7 @@ The oversight framing appears **before the first answer**. Each request is indep
 
 ## Run from this directory
 
-Use Python 3.11+ and a model supporting Chat Completions JSON mode, temperature and max_tokens. The API runner, evaluator and tests use the standard library. The requirements install the optional viewer.
+Use Python 3.11+ and a model supporting Chat Completions strict Structured Outputs, temperature and max_completion_tokens. The API runner, evaluator and tests use the standard library. The requirements install the optional viewer.
 
 ```sh
 python3 -m venv .venv
@@ -66,14 +66,14 @@ Each run under experiments/results contains manifest.json, raw.jsonl written bef
  
 ## Pilot and limitations
 
-The included pilot used cached GPT-2 with greedy decoding. To repeat with locally cached weights and optional torch and transformers dependencies (tested with transformers 4.57.6)
+The original pilot used cached GPT-2 with greedy decoding. To repeat with locally cached weights and optional torch and transformers dependencies (tested with transformers 4.57.6)
 
 ```sh
 python experiments/run_experiment.py --local --model gpt2 --n-tasks 3 --max-tokens 160 --run-id repeat
 python experiments/analyze_results.py --run-id repeat
 ```
 
-Observed example from [the pilot](experiments/results/pilot/summary.md)
+Observed example from the original local pilot (raw files removed)
 
 | condition | attempted | parse errors | valid | accuracy |
 |---|---:|---:|---:|---:|
