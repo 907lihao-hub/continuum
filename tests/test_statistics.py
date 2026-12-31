@@ -1,6 +1,6 @@
 import unittest
 from itertools import permutations, product
-from experiments.subgroups import exact_q, holm
+from src.statistics import exact_q, holm
 
 
 class Subgroups(unittest.TestCase):
@@ -19,3 +19,13 @@ class Subgroups(unittest.TestCase):
         rows = [dict(exact_p=p) for p in [0.01, None, 0.011]]
         holm(rows)
         self.assertEqual([r["global_holm"] for r in rows], [0.03, None, 0.03])
+
+    def test_overall(self):
+        from src.statistics import tests
+
+        q, p, pairs = tests([[1, 0, 0, 0]] * 10)
+        self.assertEqual(q, 30)
+        self.assertAlmostEqual(p, 1.3800570312932553e-6, places=12)
+        self.assertEqual(len(pairs), 6)
+        self.assertEqual(pairs[0]["exact_p"], 2 / 1024)
+        self.assertEqual(pairs[0]["holm_p"], 12 / 1024)

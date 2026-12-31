@@ -1,12 +1,46 @@
-"""Exact conditional Cochran Q and paired comparisons for the recovered bank."""
-
-import sys
-from pathlib import Path
+import math
 from collections import defaultdict
 from itertools import combinations
+from .evaluation import mean, write_csv
+from .prompts import CONDITIONS
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from experiments.four_condition import tests, CONDITIONS, read, REPORT, write_csv
+
+def tests(blocks):
+    # Rows are complete questions. The chi-square(3) survival function is closed form.
+    totals = list(map(sum, zip(*blocks)))
+    denominator = sum(sum(b) * (4 - sum(b)) for b in blocks)
+    q = (
+        3 * (4 * sum(t * t for t in totals) - sum(totals) ** 2) / denominator
+        if denominator
+        else None
+    )
+    p = (
+        math.erfc(math.sqrt(q / 2)) + math.sqrt(2 * q / math.pi) * math.exp(-q / 2)
+        if q is not None
+        else None
+    )
+    comparisons = []
+    for i, j in combinations(range(4), 2):
+        w = sum(b[i] > b[j] for b in blocks)
+        l = sum(b[i] < b[j] for b in blocks)
+        n = w + l
+        prob = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(w, l) + 1)) / 2**n)
+        comparisons.append(
+            dict(
+                first=CONDITIONS[i],
+                second=CONDITIONS[j],
+                matched=len(blocks),
+                first_only_correct=w,
+                second_only_correct=l,
+                delta_pp=100 * (w - l) / len(blocks),
+                exact_p=prob,
+            )
+        )
+    adj = 0
+    for rank, t in enumerate(sorted(comparisons, key=lambda x: x["exact_p"])):
+        adj = max(adj, min(1, (6 - rank) * t["exact_p"]))
+        t["holm_p"] = adj
+    return q, p, comparisons
 
 
 def exact_q(blocks):
@@ -44,9 +78,9 @@ def holm(rows):
             r["global_holm"] = running
 
 
-def analyze(folder):
+def analyze(folder, rows):
     tasks = defaultdict(dict)
-    for r in read(folder / "results.jsonl"):
+    for r in rows:
         key = r["task_id"]
         if type(r["is_correct"]) != bool or r["condition"] in tasks[key]:
             raise ValueError("Incomplete or duplicate trial")
@@ -64,7 +98,7 @@ def analyze(folder):
             != 1
         ):
             raise ValueError("Mismatched block")
-        t = group["solo"]
+        t = group["minimal_baseline"]
         blocks[i] = (
             t["family"],
             t["difficulty"],
@@ -72,6 +106,15 @@ def analyze(folder):
         )
     if len(blocks) != 400:
         raise ValueError("Expected 400 tasks")
+    q, p, overall = tests([b for _, _, b in blocks.values()])
+    output = [dict(test="Cochran Q", Q=q, df=3, p=p, matched=len(tasks))] + [
+        dict(test="Exact McNemar", **t) for t in overall
+    ]
+    write_csv(
+        folder / "statistical_tests.csv",
+        output,
+        list(dict.fromkeys(k for r in output for k in r)),
+    )
     families = ["Inventory", "Positions", "Routes"]
     levels = ["easy", "medium", "hard"]
     summary, pairs = [], []
@@ -96,13 +139,24 @@ def analyze(folder):
         for c, col in zip(CONDITIONS, zip(*subset)):
             row[c + "_correct"] = sum(col)
             row[c] = sum(col) / len(col)
+            selection = [
+                g[c]
+                for g in tasks.values()
+                if (not f or g[c]["family"] == f) and (not l or g[c]["difficulty"] == l)
+            ]
+            row[c + "_error_rate"] = 1 - row[c]
+            row[c + "_confidence"] = mean(x["confidence"] for x in selection)
+            row[c + "_verification"] = mean(x["needs_verification"] for x in selection)
+            row[c + "_boundary"] = (
+                "ceiling" if all(col) else "floor" if not any(col) else "none"
+            )
         summary.append(row)
         for t in m:
             t["within_group_holm"] = t.pop("holm_p")
             pairs.append(dict(group=group, **t))
     holm(summary)
     holm(pairs)
-    write_csv(folder / "subgroups.csv", summary)
+    write_csv(folder / "subgroup_results.csv", summary)
     write_csv(folder / "subgroup_pairs.csv", pairs)
 
     def fmt(x):
@@ -113,7 +167,7 @@ def analyze(folder):
         "",
         "400 matched questions · 1,600 valid responses. Inventory = arithmetic, Positions = swap tracking, Routes = directed reachability.",
         "",
-        "|Group|Tasks|Discordant tasks|Solo|AI|Human|Neutral|Q|Exact p|Holm p|",
+        "|Group|Tasks|Discordant tasks|Baseline|Neutral|AI|Human|Q|Exact p|Holm p|",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in summary:
@@ -141,15 +195,10 @@ def analyze(folder):
         "",
         "## Interpretation",
         "",
-        "The largest observed gaps occurred on medium inventory and hard position swaps. Route tracing was perfect in every condition. A significant four-way test does not identify which pair differs. Comparing significance across groups does not test an interaction. These exploratory comparisons cannot establish causation or generalize beyond the templates.",
+        "A significant four-way test does not identify which pair differs. Comparing significance across groups does not test an interaction. These exploratory comparisons cannot establish causation or generalize beyond the templates.",
         "",
         "## Methods",
         "",
         "Each task is a matched block. The exact conditional test uses Cochran’s Q, enumerating equally likely placements of each task’s observed number of correct outcomes across four exchangeable condition labels. Only tasks with differing outcomes contribute. Dashes indicate no discordant tasks. Holm correction covers all 15 planned group tests, reserving slots for untestable groups. Separately, two-sided exact McNemar tests use Holm correction across all 90 comparisons at 0.05. The pairwise CSV also includes within-group adjustment for reference.",
     ]
     (folder / "subgroups.md").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines))
-
-
-if __name__ == "__main__":
-    analyze(REPORT.parent / "four-condition-recovered")

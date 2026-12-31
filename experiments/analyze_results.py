@@ -1,13 +1,12 @@
-import argparse
-import sys
 from pathlib import Path
+import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.evaluation import analyze
+import argparse
+from src.runner import analyze
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", default="baseline")
-    folder = Path(__file__).resolve().parent / "results" / parser.parse_args().run_id
-    analyze(folder)
-    print((folder / "summary.md").read_text())
+    p = argparse.ArgumentParser()
+    p.add_argument("run", type=Path)
+    a = p.parse_args()
+    analyze(a.run, a.run / "analysis")

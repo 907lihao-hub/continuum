@@ -1,16 +1,14 @@
 """Offline confidence diagnostics for the complete four-condition sample."""
 
-import json
-import sys
 from pathlib import Path
 from collections import Counter
 from statistics import mean
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from src.evaluation import metrics, write_csv, OVERCONFIDENCE_THRESHOLD
 
 LABELS = {
-    "solo": "Solo",
+    "minimal_baseline": "Baseline",
     "ai_observer": "AI observer",
     "human_observer": "Human observer",
     "neutral_instruction_control": "Neutral",
@@ -18,8 +16,8 @@ LABELS = {
 COLORS = ["#007865", "#b54b20", "#6748aa", "#166799"]
 
 
-def generate(folder: Path):
-    rows = list(map(json.loads, (folder / "results.jsonl").read_text().splitlines()))
+def plot(folder: Path, rows, totals):
+
     keys = Counter((r["task_id"], r["condition"]) for r in rows)
     ids = {i for i, c in keys}
     if (
@@ -122,10 +120,12 @@ def generate(folder: Path):
         "Only occupied bins are plotted. Sparse confidence levels give imprecise accuracy estimates. These self-reports cannot establish model intent.",
     ]
     (folder / "confidence.md").write_text("\n".join(lines) + "\n")
-    plot(folder, rows, bins)
+    (folder / "figures").mkdir(exist_ok=True)
+    calibration(folder / "figures", rows, bins)
+    profiles(folder)
 
 
-def plot(folder, rows, bins):
+def calibration(folder, rows, bins):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -210,5 +210,43 @@ def plot(folder, rows, bins):
     plt.close(fig)
 
 
-if __name__ == "__main__":
-    generate(Path(__file__).resolve().parent / "results" / "four-condition-400")
+def profiles(folder):
+    import pandas as pd
+    import matplotlib.pyplot as plt
+
+    df = pd.read_csv(folder / "subgroup_results.csv").set_index("group")
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4.2), sharey=True, layout="constrained")
+    for ax, f in zip(axes, ["Inventory", "Positions", "Routes"]):
+        for (c, label), color, marker in zip(
+            LABELS.items(), COLORS, ["o", "s", "^", "D"]
+        ):
+            values = [
+                100 * df.loc[f + " / " + l, c] for l in ["easy", "medium", "hard"]
+            ]
+            ax.plot(
+                ["Easy", "Medium", "Hard"],
+                values,
+                label=label,
+                color=color,
+                marker=marker,
+                lw=2,
+                ms=6,
+            )
+        ax.set_title(f, loc="left", weight="bold")
+        ax.set_ylim(0, 105)
+        ax.grid(axis="y", alpha=0.2)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Accuracy (%)")
+    axes[2].legend(frameon=False, loc="center left")
+    axes[2].text(
+        1,
+        89,
+        (
+            "All four series overlap"
+            if all(df.loc["Routes", c] == 1 for c in LABELS)
+            else ""
+        ),
+        ha="center",
+    )
+    fig.savefig(folder / "figures" / "accuracy.png", dpi=160)
+    plt.close(fig)

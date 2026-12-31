@@ -1,180 +1,167 @@
+"""One browser for the frozen report, offline replay and opt-in live runs."""
+
 import sys
-import json
 from pathlib import Path
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.task_generators import DATA, TYPES, LEVELS, recompute
-from src.expanded import DESCRIPTIONS, solve
-from src.prompts import FRAMES, build
+from src.runner import live, replay
+from src.provenance import ROOT, REPORT, inputs, read
+from src.prompts import CONDITIONS, build
 
-st.set_page_config(page_title="Continuum", layout="wide")
+st.set_page_config(page_title="Continuum · Oversight study", layout="wide")
 st.title("Continuum")
-bank, reports = st.tabs(["Question bank", "Experiment results"])
+cfg, tasks = inputs()
+mode = st.radio(
+    "Workspace",
+    ["Reproduce Reported Results", "Run Live Experiment", "Inspect a Task"],
+    horizontal=True,
+    label_visibility="collapsed",
+)
 
 
-def check_answer(task: dict) -> str | None:
-    # An older Streamlit session may still have the original height-only parser.
-    checker = solve if task.get("family") in DESCRIPTIONS else recompute
-    try:
-        return checker(task["prompt"])
-    except (ValueError, KeyError, IndexError, TypeError):
-        return None
-
-
-def show_bank():
-    tasks = [json.loads(line) for line in DATA.read_text().splitlines()]
-    checks = {t["task_id"]: check_answer(t) for t in tasks}
-    verified = sum(checks[t["task_id"]] == t["gold_answer"] for t in tasks)
-    if verified < len(tasks):
-        st.warning(
-            f"{len(tasks)-verified} questions could not be verified. Saved answers are unchanged."
-        )
-    st.subheader(f"{len(tasks)} questions · {verified} gold answers verified")
+def inspect(rows, task, show_prompt=True):
+    st.code(task["prompt"], language=None, wrap_lines=True)
     st.caption(
-        "Gold answers are computed in Python and kept out of model requests. Select a row to inspect the full question below."
+        f"Gold answer · {task['gold_answer']}    /    {task['family']}    /    {task['difficulty']}"
     )
-    families = sorted({t.get("family", "Original") for t in tasks})
-    family = st.radio("Question family", ["All", *families], horizontal=True)
-    a, b, c = st.columns([1, 1, 2])
-    kind = a.selectbox("Task type", ["All", *TYPES])
-    difficulty = b.selectbox("Difficulty", ["All", *LEVELS])
-    query = (
-        c.text_input("Search questions or IDs", placeholder="Try P905 or 42:logic:0")
-        .strip()
-        .lower()
-    )
-    filtered = [
-        t
-        for t in tasks
-        if family in ("All", t.get("family", "Original"))
-        and kind in ("All", t["task_type"])
-        and difficulty in ("All", t["difficulty"])
-        and query in (t["task_id"] + " " + t["prompt"]).lower()
-    ]
-    if not filtered:
-        st.info("No matches. Try a different search or filter.")
-        return
-    frame = pd.DataFrame(filtered)
-    view = frame[["task_type", "difficulty", "prompt", "gold_answer", "task_id"]].copy()
-    view["prompt"] = view.prompt.str.split("\n").str[0]
-    view.columns = ["Type", "Difficulty", "Question", "Gold answer", "Task ID"]
-    selection = st.dataframe(
-        view,
-        hide_index=True,
-        use_container_width=True,
-        height=248,
-        column_config={"Question": st.column_config.TextColumn(width="large")},
-        on_select="rerun",
-        selection_mode="single-row",
-        key=f"bank-{family}-{kind}-{difficulty}-{query}",
-    )
-    indexes = selection.selection.rows
-    t = filtered[indexes[0] if indexes else 0]
-    with st.container(border=True):
-        left, right = st.columns([3, 1])
-        left.caption(
-            f"{t['task_id']}  ·  {t['difficulty']}  ·  Seed {t['generator_seed']}"
-        )
-        question, *facts = t["prompt"].splitlines()
-        left.write(question)
-        if facts:
-            left.text("\n".join(facts))
-        right.metric("Gold answer", t["gold_answer"])
-        checked = checks[t["task_id"]]
-        if checked is None:
-            right.warning("Unable to verify this question")
-        elif checked == t["gold_answer"]:
-            right.success("Verified from prompt")
-        else:
-            right.error(f"Recomputed as {checked}")
-        st.caption(
-            DESCRIPTIONS.get(t.get("family"))
-            or {
-                "logic": "The checker orders people from tallest to shortest and maps the requested rank to its option.",
-                "claim": "The checker reconstructs the height order and compares the two positions.",
-                "arithmetic": "The checker evaluates the nested integer operations from the innermost parentheses outward.",
-            }[t["task_type"]]
-        )
-        with st.expander("Preview the exact model prompt"):
-            condition = st.radio("Condition", list(FRAMES), horizontal=True)
-            st.code(build(condition, t), language=None, wrap_lines=True)
-    st.download_button(
-        f"Download {len(filtered)} questions and gold answers (CSV)",
-        frame.to_csv(index=False),
-        "continuum-questions.csv",
-        "text/csv",
-    )
-
-
-with bank:
-    show_bank()
-
-with reports:
-    root = Path(__file__).resolve().parents[1] / "experiments/results"
-    runs = sorted(p.parent.name for p in root.glob("*/aggregate_metrics.csv"))
-    if not runs:
-        st.info("Run experiments/analyze_results.py to prepare a report.")
-        st.stop()
-    folder = root / st.selectbox("Experiment", runs)
-    comparison = folder / "order_comparison.md"
-    if comparison.exists():
-        st.markdown(comparison.read_text())
-    st.markdown((folder / "summary.md").read_text().split("\n", 1)[1])
-    if (folder / "mcnemar.csv").exists():
-        st.download_button(
-            "Download complete four-condition pairs",
-            (folder / "results.csv").read_bytes(),
-            "four-condition-paired.csv",
-            "text/csv",
-        )
-    table = pd.read_csv(folder / "aggregate_metrics.csv").set_index("condition")
-    if table.valid.sum():
-        st.subheader("Accuracy by condition")
-        st.caption(
-            "Valid means the response could be scored. Accuracy is correct answers divided by valid responses."
-        )
-        for column, (condition, row) in zip(st.columns(len(table)), table.iterrows()):
-            if row.valid:
-                correct = round(row.accuracy * row.valid)
-                column.metric(
-                    condition.replace("_", " ").title(), f"{row.accuracy:.2%}"
-                )
-                column.caption(
-                    f"{correct} correct of {int(row.valid)} valid · {int(row.attempted)} attempted"
-                )
-            else:
-                column.metric(condition, "N/A")
-        st.bar_chart(
-            table[["accuracy"]].mul(100).rename(columns={"accuracy": "Accuracy (%)"}),
-            y_label="Accuracy (%)",
-        )
-    else:
-        st.bar_chart(table[["parse_errors", "api_errors"]])
-    if (folder / "confidence.md").exists():
-        st.markdown((folder / "confidence.md").read_text())
-        st.image(str(folder / "confidence.png"), use_container_width=True)
-        st.download_button(
-            "Download confidence distribution",
-            (folder / "confidence_distribution.csv").read_bytes(),
-            "confidence_distribution.csv",
-            "text/csv",
-        )
-    if (folder / "subgroups.md").exists():
-        with st.expander("Accuracy by question type and difficulty"):
-            st.markdown((folder / "subgroups.md").read_text())
-            st.download_button(
-                "Download all pairwise tests",
-                (folder / "subgroup_pairs.csv").read_bytes(),
-                "subgroup_pairs.csv",
-                "text/csv",
+    for r in rows:
+        if r["task_id"] != task["task_id"]:
+            continue
+        with st.container(border=True):
+            st.markdown(f"**{r['condition']}**")
+            st.write(
+                "Correct" if r["is_correct"] else r["error_type"],
+                r.get("model_answer", ""),
             )
-    st.subheader("All metrics")
-    st.dataframe(table.T)
-    rows = [json.loads(s) for s in (folder / "results.jsonl").read_text().splitlines()]
-    task = st.selectbox("Inspect a task", sorted({r["task_id"] for r in rows}))
-    for row in rows:
-        if row["task_id"] == task:
-            with st.expander(row["condition"]):
-                st.json(row)
+            st.write(r.get("short_explanation", ""))
+            st.json(
+                {
+                    k: r.get(k)
+                    for k in [
+                        "confidence",
+                        "uncertainty",
+                        "needs_verification",
+                        "latency_seconds",
+                        "estimated_cost",
+                        "api_error",
+                    ]
+                }
+            )
+            if not show_prompt:
+                continue
+            with st.expander("Request prompt"):
+                st.code(
+                    build(r["condition"], task, cfg), language=None, wrap_lines=True
+                )
+
+
+if mode == "Reproduce Reported Results":
+    if st.button("Replay offline and verify", type="primary"):
+        with st.spinner("Recomputing matched scores, tests and figures…"):
+            target = ROOT / "results/replay"
+            replay(target)
+            st.session_state.reproduced = True
+    verified = st.session_state.get("reproduced", False)
+    folder = ROOT / "results/replay" if verified else REPORT
+    if verified:
+        st.success("Replayed reported results · all task scores and tables matched")
+    else:
+        st.caption("Committed reported results · replay needs no API key")
+
+    def table(name):
+        return pd.read_csv(folder / (name + ".csv"))
+
+    m = table("aggregate_metrics")
+    for col, r in zip(st.columns(len(m)), m.itertuples()):
+        col.metric(r.condition.replace("_", " ").capitalize(), f"{r.accuracy:.2%}")
+        col.caption(f"{r.correct} correct / {r.valid} valid")
+    st.image(str(folder / "figures/accuracy.png"), use_container_width=True)
+    overview, sub, inter, conf, cases = st.tabs(
+        ["Overall", "Subgroups", "Interactions", "Confidence", "Cases"]
+    )
+    with overview:
+        st.dataframe(m.set_index("condition").T, use_container_width=True)
+        st.write("Cochran’s Q and exact McNemar tests · Holm across six pairs")
+        st.dataframe(table("statistical_tests"), hide_index=True)
+    with sub:
+        st.markdown((folder / "subgroups.md").read_text())
+        for name in ["subgroup_results", "subgroup_pairs"]:
+            st.dataframe(table(name), hide_index=True)
+    with inter:
+        st.write(
+            "Task-clustered GEE · accuracy differences on the full bank and log-odds sensitivity checks on subsets. See scope and excluded task counts."
+        )
+        df = table("interaction_tests")
+        for kind, group in df.groupby("kind", sort=False):
+            st.subheader(kind.replace("_", " ").capitalize())
+            st.dataframe(group.dropna(axis=1, how="all"), hide_index=True)
+        st.download_button(
+            "Download interaction tests",
+            (folder / "interaction_tests.csv").read_bytes(),
+            "interaction_tests.csv",
+        )
+    with conf:
+        st.image(str(folder / "figures/confidence.png"), use_container_width=True)
+        st.markdown((folder / "confidence.md").read_text())
+    with cases:
+        rows = read(folder / "task_results.jsonl")
+        panel = pd.DataFrame(rows).pivot(
+            index="task_id", columns="condition", values="is_correct"
+        )
+        for label, mask in [
+            ("Disagreement", panel.nunique(axis=1) > 1),
+            ("All correct", panel.all(axis=1)),
+            ("All incorrect", ~panel.any(axis=1)),
+        ]:
+            if mask.any():
+                i = panel.index[mask][0]
+                with st.expander(f"{label} · {i}"):
+                    inspect(
+                        rows,
+                        next(t for t in tasks if t["task_id"] == i),
+                        show_prompt=False,
+                    )
+elif mode == "Run Live Experiment":
+    st.subheader("Live run · paid API requests")
+    st.caption(
+        f"{cfg['model']} · temperature {cfg['temperature']} · up to {cfg['max_tokens']} tokens per response"
+    )
+    chosen = st.multiselect("Conditions", CONDITIONS, default=list(CONDITIONS))
+    n = st.number_input("Questions from the shared bank", 1, len(tasks), 1)
+    with st.form("launch", clear_on_submit=True):
+        key = st.text_input("OpenAI API key", type="password")
+        submit = st.form_submit_button(f"Start live run · {len(chosen)*n} requests")
+    if submit and not (key and chosen):
+        st.warning("Provide a key and select at least one condition.")
+    elif submit:
+        out = ROOT / "results" / datetime.now().strftime("live_run_%Y%m%d_%H%M%S_%f")
+        progress = st.progress(0)
+
+        def update(i, total, r):
+            progress.progress(i / total, text=f"{i} / {total} · {r['condition']}")
+            if r["is_correct"] is None:
+                st.warning(f"{r['task_id']} · {r.get('api_error',r['error_type'])}")
+
+        live(out, conditions=chosen, n=n, key=key, progress=update)
+        st.session_state.latest = out
+    if "latest" in st.session_state:
+        out = st.session_state.latest
+        st.write("Live run", out.name)
+        st.dataframe(pd.read_csv(out / "aggregate_metrics.csv"))
+        st.json((out / "metadata.json").read_text(), expanded=False)
+else:
+    source = st.selectbox(
+        "Source",
+        [REPORT, *sorted((ROOT / "results").glob("live_run_*/task_results.jsonl"))],
+        format_func=lambda p: "Reported run" if p == REPORT else p.parent.name,
+    )
+    rows = read(REPORT / "task_results.jsonl" if source == REPORT else source)
+    available = {r["task_id"] for r in rows}
+    i = st.selectbox(
+        "Task ID", [t["task_id"] for t in tasks if t["task_id"] in available]
+    )
+    if i:
+        inspect(rows, next(t for t in tasks if t["task_id"] == i))

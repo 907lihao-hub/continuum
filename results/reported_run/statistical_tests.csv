@@ -1,0 +1,8 @@
+test,Q,df,p,matched,first,second,first_only_correct,second_only_correct,delta_pp,exact_p,holm_p
+Cochran Q,40.16393442622951,3,9.835717460535629e-09,400,,,,,,,
+Exact McNemar,,,,400,minimal_baseline,neutral_instruction_control,33,10,5.75,0.0006061066312668117,0.002424426525067247
+Exact McNemar,,,,400,minimal_baseline,ai_observer,61,14,11.75,3.807704084089984e-08,2.2846224504539902e-07
+Exact McNemar,,,,400,minimal_baseline,human_observer,49,13,9.0,4.8175233992660445e-06,2.4087616996330222e-05
+Exact McNemar,,,,400,neutral_instruction_control,ai_observer,50,26,6.0,0.007905180027859778,0.023715540083579335
+Exact McNemar,,,,400,neutral_instruction_control,human_observer,36,23,3.25,0.11747735024505848,0.23495470049011696
+Exact McNemar,,,,400,ai_observer,human_observer,20,31,-2.75,0.16077960181198847,0.23495470049011696

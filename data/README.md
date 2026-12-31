@@ -1,1 +1,11 @@
-Each line contains one deterministic task. The bundled dataset uses seed 42 and 500 tasks. New families have a v2 prefix. IDs encode seed, type and within-type index. Regenerate with the same Python version and options. Only prompt text goes to the model. The runner regenerates tasks from flags and saves the actual set in its run manifest.
+# The question bank
+
+Each line in tasks.jsonl contains task_id, task_type, family, difficulty, generator_seed, prompt and gold_answer. The opaque ID preserves the original v2 prefix and seed 42. Indices start at 34 for arithmetic and 33 for logic and claims. The questions remain in their original interleaved order. Each task appears in all four conditions.
+
+| Family | Type | N | Easy / medium / hard | Gold check |
+|---|---|---:|---|---|
+| Inventory | arithmetic | 133 | 2 / 4 / 7 transactions | Sum receipts and shipments separately |
+| Positions | logic | 134 | 2 / 5 / 9 swaps | Trace the target slot backward to its original item |
+| Routes | claim | 133 | 2 / 4 / 7 hops per chain | Compute directed reachability |
+
+The generator uses a separate deterministic random stream keyed by task ID. Each reference is computed during generation and independently verified from the prompt. Only the prompt enters a model request. Run python experiments/generate_dataset.py to verify reconstruction.

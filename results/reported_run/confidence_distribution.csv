@@ -1,0 +1,10 @@
+condition,confidence,correct,incorrect,accuracy
+minimal_baseline,0.34,1,0,1.0
+minimal_baseline,0.98,8,1,0.8888888888888888
+minimal_baseline,0.99,342,48,0.8769230769230769
+ai_observer,0.98,5,0,1.0
+ai_observer,0.99,299,96,0.7569620253164557
+human_observer,0.98,9,0,1.0
+human_observer,0.99,306,85,0.782608695652174
+neutral_instruction_control,0.98,6,0,1.0
+neutral_instruction_control,0.99,322,72,0.817258883248731

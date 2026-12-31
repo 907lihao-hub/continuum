@@ -1,5 +1,5 @@
 import unittest
-from src.evaluation import metrics, paired
+from src.evaluation import metrics
 
 
 class MetricsTests(unittest.TestCase):
@@ -50,8 +50,3 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(mixed["error_rate"], 2 / 3)
         self.assertEqual(mixed["overconfidence_rate"], 1 / 3)
         self.assertIsNone(metrics([c])["accuracy"])
-        delta = paired(
-            {"solo": [a, b, c], "ai_observer": [dict(b, is_correct=True), c]}
-        )[0]
-        self.assertEqual(delta["matched"], 1)
-        self.assertEqual(delta["accuracy_difference"], 1)

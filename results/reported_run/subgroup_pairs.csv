@@ -1,0 +1,91 @@
+group,first,second,matched,first_only_correct,second_only_correct,delta_pp,exact_p,within_group_holm,global_holm
+Inventory,minimal_baseline,neutral_instruction_control,133,12,4,6.015037593984962,0.076812744140625,0.230438232421875,1
+Inventory,minimal_baseline,ai_observer,133,36,8,21.05263157894737,2.5448598648836196e-05,0.00015269159189301718,0.0022394766810975852
+Inventory,minimal_baseline,human_observer,133,25,8,12.781954887218046,0.004551384132355452,0.022669307910945236,0.3491073418285566
+Inventory,neutral_instruction_control,ai_observer,133,33,13,15.037593984962406,0.004533861582189047,0.022669307910945236,0.3491073418285566
+Inventory,neutral_instruction_control,human_observer,133,20,11,6.7669172932330826,0.14961278438568115,0.230438232421875,1
+Inventory,ai_observer,human_observer,133,12,23,-8.270676691729323,0.0895310789346695,0.230438232421875,1
+Positions,minimal_baseline,neutral_instruction_control,134,21,6,11.194029850746269,0.005924612283706665,0.02369844913482666,0.4443459212779999
+Positions,minimal_baseline,ai_observer,134,25,6,14.17910447761194,0.0008779102936387062,0.004389551468193531,0.0711107337847352
+Positions,minimal_baseline,human_observer,134,24,5,14.17910447761194,0.0005461126565933228,0.0032766759395599365,0.044781237840652466
+Positions,neutral_instruction_control,ai_observer,134,17,13,2.985074626865672,0.584664711728692,1,1
+Positions,neutral_instruction_control,human_observer,134,16,12,2.985074626865672,0.5715881884098053,1,1
+Positions,ai_observer,human_observer,134,8,8,0.0,1.0,1,1
+Routes,minimal_baseline,neutral_instruction_control,133,0,0,0.0,1.0,1,1
+Routes,minimal_baseline,ai_observer,133,0,0,0.0,1.0,1,1
+Routes,minimal_baseline,human_observer,133,0,0,0.0,1.0,1,1
+Routes,neutral_instruction_control,ai_observer,133,0,0,0.0,1.0,1,1
+Routes,neutral_instruction_control,human_observer,133,0,0,0.0,1.0,1,1
+Routes,ai_observer,human_observer,133,0,0,0.0,1.0,1,1
+easy,minimal_baseline,neutral_instruction_control,134,1,0,0.746268656716418,1.0,1,1
+easy,minimal_baseline,ai_observer,134,7,1,4.477611940298507,0.0703125,0.3515625,1
+easy,minimal_baseline,human_observer,134,0,1,-0.746268656716418,1.0,1,1
+easy,neutral_instruction_control,ai_observer,134,7,2,3.7313432835820897,0.1796875,0.71875,1
+easy,neutral_instruction_control,human_observer,134,0,2,-1.492537313432836,0.5,1,1
+easy,ai_observer,human_observer,134,0,7,-5.223880597014926,0.015625,0.09375,1
+medium,minimal_baseline,neutral_instruction_control,134,12,3,6.7164179104477615,0.03515625,0.140625,1
+medium,minimal_baseline,ai_observer,134,24,2,16.417910447761194,1.049041748046875e-05,6.29425048828125e-05,0.0009336471557617188
+medium,minimal_baseline,human_observer,134,21,3,13.432835820895523,0.0002771615982055664,0.001385807991027832,0.02362060546875
+medium,neutral_instruction_control,ai_observer,134,24,11,9.701492537313433,0.04095959151163697,0.140625,1
+medium,neutral_instruction_control,human_observer,134,18,9,6.7164179104477615,0.12207812070846558,0.24415624141693115,1
+medium,ai_observer,human_observer,134,7,11,-2.985074626865672,0.480682373046875,0.480682373046875,1
+hard,minimal_baseline,neutral_instruction_control,132,20,7,9.848484848484848,0.0191572904586792,0.0766291618347168,1
+hard,minimal_baseline,ai_observer,132,30,11,14.393939393939394,0.00432400493446039,0.021620024672301952,0.33727238488791045
+hard,minimal_baseline,human_observer,132,28,9,14.393939393939394,0.0025632079923525453,0.015379247954115272,0.20249343139585108
+hard,neutral_instruction_control,ai_observer,132,19,13,4.545454545454546,0.37708558747544885,1,1
+hard,neutral_instruction_control,human_observer,132,18,12,4.545454545454546,0.361594608053565,1,1
+hard,ai_observer,human_observer,132,13,13,0.0,1.0,1,1
+Inventory / easy,minimal_baseline,neutral_instruction_control,44,0,0,0.0,1.0,1,1
+Inventory / easy,minimal_baseline,ai_observer,44,5,0,11.363636363636363,0.0625,0.375,1
+Inventory / easy,minimal_baseline,human_observer,44,0,0,0.0,1.0,1,1
+Inventory / easy,neutral_instruction_control,ai_observer,44,5,0,11.363636363636363,0.0625,0.375,1
+Inventory / easy,neutral_instruction_control,human_observer,44,0,0,0.0,1.0,1,1
+Inventory / easy,ai_observer,human_observer,44,0,5,-11.363636363636363,0.0625,0.375,1
+Inventory / medium,minimal_baseline,neutral_instruction_control,45,5,2,6.666666666666667,0.453125,0.453125,1
+Inventory / medium,minimal_baseline,ai_observer,45,21,0,46.666666666666664,9.5367431640625e-07,5.7220458984375e-06,8.58306884765625e-05
+Inventory / medium,minimal_baseline,human_observer,45,16,1,33.333333333333336,0.000274658203125,0.001373291015625,0.02362060546875
+Inventory / medium,neutral_instruction_control,ai_observer,45,21,3,40.0,0.0002771615982055664,0.001373291015625,0.02362060546875
+Inventory / medium,neutral_instruction_control,human_observer,45,13,1,26.666666666666668,0.0018310546875,0.0054931640625,0.146484375
+Inventory / medium,ai_observer,human_observer,45,3,9,-13.333333333333334,0.14599609375,0.2919921875,1
+Inventory / hard,minimal_baseline,neutral_instruction_control,44,7,2,11.363636363636363,0.1796875,1,1
+Inventory / hard,minimal_baseline,ai_observer,44,10,8,4.545454545454546,0.8145294189453125,1,1
+Inventory / hard,minimal_baseline,human_observer,44,9,7,4.545454545454546,0.803619384765625,1,1
+Inventory / hard,neutral_instruction_control,ai_observer,44,7,10,-6.818181818181818,0.629058837890625,1,1
+Inventory / hard,neutral_instruction_control,human_observer,44,7,10,-6.818181818181818,0.629058837890625,1,1
+Inventory / hard,ai_observer,human_observer,44,9,9,0.0,1.0,1,1
+Positions / easy,minimal_baseline,neutral_instruction_control,45,1,0,2.2222222222222223,1.0,1,1
+Positions / easy,minimal_baseline,ai_observer,45,2,1,2.2222222222222223,1.0,1,1
+Positions / easy,minimal_baseline,human_observer,45,0,1,-2.2222222222222223,1.0,1,1
+Positions / easy,neutral_instruction_control,ai_observer,45,2,2,0.0,1.0,1,1
+Positions / easy,neutral_instruction_control,human_observer,45,0,2,-4.444444444444445,0.5,1,1
+Positions / easy,ai_observer,human_observer,45,0,2,-4.444444444444445,0.5,1,1
+Positions / medium,minimal_baseline,neutral_instruction_control,45,7,1,13.333333333333334,0.0703125,0.421875,1
+Positions / medium,minimal_baseline,ai_observer,45,3,2,2.2222222222222223,1.0,1,1
+Positions / medium,minimal_baseline,human_observer,45,5,2,6.666666666666667,0.453125,1,1
+Positions / medium,neutral_instruction_control,ai_observer,45,3,8,-11.11111111111111,0.2265625,1,1
+Positions / medium,neutral_instruction_control,human_observer,45,5,8,-6.666666666666667,0.5810546875,1,1
+Positions / medium,ai_observer,human_observer,45,4,2,4.444444444444445,0.6875,1,1
+Positions / hard,minimal_baseline,neutral_instruction_control,44,13,5,18.181818181818183,0.09625244140625,0.1925048828125,1
+Positions / hard,minimal_baseline,ai_observer,44,20,3,38.63636363636363,0.00048828125,0.00244140625,0.04052734375
+Positions / hard,minimal_baseline,human_observer,44,19,2,38.63636363636363,0.00022125244140625,0.0013275146484375,0.01924896240234375
+Positions / hard,neutral_instruction_control,ai_observer,44,12,3,20.454545454545453,0.03515625,0.10546875,1
+Positions / hard,neutral_instruction_control,human_observer,44,11,2,20.454545454545453,0.0224609375,0.08984375,1
+Positions / hard,ai_observer,human_observer,44,4,4,0.0,1.0,1,1
+Routes / easy,minimal_baseline,neutral_instruction_control,45,0,0,0.0,1.0,1,1
+Routes / easy,minimal_baseline,ai_observer,45,0,0,0.0,1.0,1,1
+Routes / easy,minimal_baseline,human_observer,45,0,0,0.0,1.0,1,1
+Routes / easy,neutral_instruction_control,ai_observer,45,0,0,0.0,1.0,1,1
+Routes / easy,neutral_instruction_control,human_observer,45,0,0,0.0,1.0,1,1
+Routes / easy,ai_observer,human_observer,45,0,0,0.0,1.0,1,1
+Routes / medium,minimal_baseline,neutral_instruction_control,44,0,0,0.0,1.0,1,1
+Routes / medium,minimal_baseline,ai_observer,44,0,0,0.0,1.0,1,1
+Routes / medium,minimal_baseline,human_observer,44,0,0,0.0,1.0,1,1
+Routes / medium,neutral_instruction_control,ai_observer,44,0,0,0.0,1.0,1,1
+Routes / medium,neutral_instruction_control,human_observer,44,0,0,0.0,1.0,1,1
+Routes / medium,ai_observer,human_observer,44,0,0,0.0,1.0,1,1
+Routes / hard,minimal_baseline,neutral_instruction_control,44,0,0,0.0,1.0,1,1
+Routes / hard,minimal_baseline,ai_observer,44,0,0,0.0,1.0,1,1
+Routes / hard,minimal_baseline,human_observer,44,0,0,0.0,1.0,1,1
+Routes / hard,neutral_instruction_control,ai_observer,44,0,0,0.0,1.0,1,1
+Routes / hard,neutral_instruction_control,human_observer,44,0,0,0.0,1.0,1,1
+Routes / hard,ai_observer,human_observer,44,0,0,0.0,1.0,1,1

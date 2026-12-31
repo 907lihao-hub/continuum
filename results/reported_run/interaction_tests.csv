@@ -1,0 +1,40 @@
+model,tasks,rows,excluded_tasks,scope,kind,term,chi2,df,p,observer,coefficient,ci_low,ci_high,odds_ratio,or_low,or_high,holm_p
+accuracy,400,1600,0,All tasks,omnibus,condition:question_type,39.0020849882,6,7.15086923527e-07,,,,,,,,3.57543461763e-06
+accuracy,400,1600,0,All tasks,observer_vs_neutral,condition:question_type,10.0272891616,2,0.00664663491102,ai_observer,,,,,,,0.0531730792882
+accuracy,400,1600,0,All tasks,observer_vs_neutral,condition:question_type,3.22778567849,2,0.199110996331,human_observer,,,,,,,0.893662821766
+accuracy,400,1600,0,All tasks,coefficient,condition[T.neutral_instruction_control]:question_type[T.Positions],,,0.271119857334,,-0.0521642165196,-0.145068500902,0.0407400678623,,,,1
+accuracy,400,1600,0,All tasks,coefficient,condition[T.ai_observer]:question_type[T.Positions],,,0.258937079301,,0.0681946186165,-0.0502022021393,0.186591439372,,,,1
+accuracy,400,1600,0,All tasks,coefficient,condition[T.human_observer]:question_type[T.Positions],,,0.790539508613,,-0.0147002274942,-0.123174704875,0.0937742498863,,,,1
+accuracy,400,1600,0,All tasks,coefficient,condition[T.neutral_instruction_control]:question_type[T.Routes],,,0.0425720334161,,0.0597048426014,0.00199971248984,0.117409972713,,,,0.571835689647
+accuracy,400,1600,0,All tasks,coefficient,condition[T.ai_observer]:question_type[T.Routes],,,5.13800353794e-06,,0.209640311991,0.119515081015,0.299765542968,,,,0.000123312084911
+accuracy,400,1600,0,All tasks,coefficient,condition[T.human_observer]:question_type[T.Routes],,,0.00222534560017,,0.12676056338,0.0455261021324,0.207995024628,,,,0.0467322576036
+accuracy,400,1600,0,All tasks,omnibus,condition:difficulty,29.7459544727,6,4.3929388655e-05,,,,,,,,0.00017571755462
+accuracy,400,1600,0,All tasks,observer_vs_neutral,condition:difficulty,1.59006859114,2,0.451565747952,ai_observer,,,,,,,1
+accuracy,400,1600,0,All tasks,observer_vs_neutral,condition:difficulty,5.96724140306,2,0.0506092607059,human_observer,,,,,,,0.354264824941
+accuracy,400,1600,0,All tasks,coefficient,condition[T.neutral_instruction_control]:difficulty[T.medium],,,0.0408454064034,,-0.0592559340104,-0.116045201287,-0.0024666667343,,,,0.571835689647
+accuracy,400,1600,0,All tasks,coefficient,condition[T.ai_observer]:difficulty[T.medium],,,0.00243896473944,,-0.117838505134,-0.194042232396,-0.0416347778732,,,,0.0467322576036
+accuracy,400,1600,0,All tasks,coefficient,condition[T.human_observer]:difficulty[T.medium],,,6.07131476516e-05,,-0.140845070423,-0.209685411115,-0.0720047297305,,,,0.00139640239599
+accuracy,400,1600,0,All tasks,coefficient,condition[T.neutral_instruction_control]:difficulty[T.hard],,,0.0189789629544,,-0.0910034041414,-0.167033949144,-0.014972859139,,,,0.322642370225
+accuracy,400,1600,0,All tasks,coefficient,condition[T.ai_observer]:difficulty[T.hard],,,0.0540766352679,,-0.0984721428682,-0.198669230065,0.00172494432876,,,,0.648919623214
+accuracy,400,1600,0,All tasks,coefficient,condition[T.human_observer]:difficulty[T.hard],,,0.000668351614528,,-0.151123323452,-0.238182438187,-0.0640642087168,,,,0.0147037355196
+logit,267,1068,133,Inventory + Positions,omnibus,condition:question_type,5.9726531119,3,0.112948317312,,,,,,,,0.112948317312
+logit,267,1068,133,Inventory + Positions,observer_vs_neutral,condition:question_type,2.08303468604,1,0.148943803628,ai_observer,,,,,,,0.893662821766
+logit,267,1068,133,Inventory + Positions,observer_vs_neutral,condition:question_type,0.0062612765909,1,0.936930630579,human_observer,,,,,,,1
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.neutral_instruction_control]:question_type[T.Positions],,,0.0852607892248,,-0.780304865852,-1.66898483995,0.10837510825,0.458266280267,0.18843826357,1.11446571227,0.937868681473
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.ai_observer]:question_type[T.Positions],,,0.84326185452,,-0.101461720619,-1.10721925302,0.904295811779,0.903515764705,0.33047665651,2.47019183046,1
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.human_observer]:question_type[T.Positions],,,0.140380078272,,-0.743605380518,-1.73211756894,0.244906807907,0.475396835528,0.176909395209,1.27750225455,1
+logit,267,1068,133,Inventory + Positions,omnibus,condition:difficulty,13.7326294757,6,0.0327696943335,,,,,,,,0.0655393886669
+logit,267,1068,133,Inventory + Positions,observer_vs_neutral,condition:difficulty,2.15912138994,2,0.339744744442,ai_observer,,,,,,,1
+logit,267,1068,133,Inventory + Positions,observer_vs_neutral,condition:difficulty,3.46366238151,2,0.176960065456,human_observer,,,,,,,0.893662821766
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.neutral_instruction_control]:difficulty[T.medium],,,0.154689575582,,-1.00100121464,-2.37957099264,0.37756856337,0.367511299216,0.0925902909072,1.45873345605,1
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.ai_observer]:difficulty[T.medium],,,0.50585757136,,-0.597354636985,-2.35714820312,1.16243892915,0.55026536407,0.0946898748073,3.19772279255,1
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.human_observer]:difficulty[T.medium],,,0.0023309326259,,-2.74315497191,-4.50914078983,-0.977169153988,0.0643669502867,0.0110079142256,0.376375052012,0.0467322576036
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.neutral_instruction_control]:difficulty[T.hard],,,0.54725723997,,-0.319794152415,-1.36118124174,0.721592936911,0.726298528485,0.256357777524,2.05770840103,1
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.ai_observer]:difficulty[T.hard],,,0.485849567316,,0.550346322815,-0.997393485649,2.09808613128,1.73385338689,0.368839574972,8.15055588177,1
+logit,267,1068,133,Inventory + Positions,coefficient,condition[T.human_observer]:difficulty[T.hard],,,0.020570074148,,-1.74025459093,-3.21311931477,-0.267389867087,0.175475720403,0.0402309244255,0.765374618917,0.329121186368
+logit_three_way,178,712,222,"Inventory + Positions, medium + hard",omnibus,condition:question_type:difficulty,18.2233498954,3,0.000395572984862,,,,,,,,0.00118671895459
+logit_three_way,178,712,222,"Inventory + Positions, medium + hard",observer_vs_neutral,condition:question_type:difficulty,15.9385454348,1,6.54325379321e-05,ai_observer,,,,,,,0.000654325379321
+logit_three_way,178,712,222,"Inventory + Positions, medium + hard",observer_vs_neutral,condition:question_type:difficulty,11.1709824645,1,0.000830866174466,human_observer,,,,,,,0.00747779557019
+logit_three_way,178,712,222,"Inventory + Positions, medium + hard",coefficient,condition[T.neutral_instruction_control]:question_type[T.Positions]:difficulty[T.hard],,,0.543652314063,,0.640838573696,-1.42736825515,2.70904540254,1.89807188528,0.239939551732,15.0149354522,1
+logit_three_way,178,712,222,"Inventory + Positions, medium + hard",coefficient,condition[T.ai_observer]:question_type[T.Positions]:difficulty[T.hard],,,0.00378416643994,,-3.62242138162,-6.07434128373,-1.17050147951,0.0267179038633,0.00230116149951,0.310211337624,0.0681149959188
+logit_three_way,178,712,222,"Inventory + Positions, medium + hard",coefficient,condition[T.human_observer]:question_type[T.Positions]:difficulty[T.hard],,,0.0338150566515,,-2.52600448351,-4.85882613553,-0.193182831504,0.0799779359067,0.00775958725085,0.824331246639,0.507225849772
