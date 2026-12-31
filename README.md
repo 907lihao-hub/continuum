@@ -20,7 +20,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -v
-python experiments/generate_dataset.py --n-tasks 100 --seed 42
+python experiments/generate_dataset.py --n-tasks 500 --seed 42
 ```
 
 Set OPENAI_API_KEY through your shell or secret manager and CONTINUUM_MODEL to a compatible model ID, preferably a pinned snapshot. The example environment file documents names only. It is not loaded automatically. API calls can incur charges.
@@ -84,3 +84,18 @@ Observed example from the original local pilot (raw files removed)
 All tasks were easy. This base model failed the output contract, leaving no evidence about framing effects. Local text generation lacks API JSON mode. Keep backends in separate runs. Synthetic tasks are not equivalent to real-world document review. The shared verification question may itself prime review. Separate blocks can confound condition with time. Model versions and inference can vary. Length alone cannot establish explanation quality.
 
 TODO: validate with an instruction-following model, preregister cutoffs and sample size, repeat across seeds, add paired confidence intervals and a blinded explanation-quality rubric. Peer feedback is deferred.
+
+## Expanded question bank
+
+The seed-42 bank contains the original 100 questions followed by 400 new ones. Use the family selector in the dashboard to inspect each set. Difficulty reflects the number of transactions (2/4/7), sequential swaps (2/5/9), or directed hops per chain (2/4/7). These are design parameters. Actual difficulty has yet to be measured.
+
+On macOS, New-400.command runs the new questions only (1,200 paid requests). Expanded-500.command includes the original 100 (1,500 paid requests). Both use seed 42, GPT-5.4 mini snapshot 2026-03-17, and explanation-first structured output. Each request contains one condition and one task with no prior conversation. Repeating a launcher repeats its questions. Use a separate seed for a different draw.
+
+Equivalent new-only command with API credentials set in the shell
+
+```sh
+python experiments/run_experiment.py --condition all --n-tasks 500 --new-only --explanation-first --model gpt-5.4-mini-2026-03-17 --run-id new400
+python experiments/analyze_results.py --run-id new400
+```
+
+The generator defaults to 500. The paid runner still defaults to 100. The original OpenAI-Full.command keeps the 100-question answer-first protocol. Explanation-First.command replays a specific historical baseline and requires its local results. Individual experiment records are excluded from Git.

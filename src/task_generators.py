@@ -1,3 +1,4 @@
+from . import expanded
 import json
 import random
 import re
@@ -10,6 +11,10 @@ DATA = Path(__file__).resolve().parents[1] / "data/generated_tasks.jsonl"
 
 def recompute(prompt: str) -> str:
     """Solve from displayed information alone."""
+    if prompt.startswith(
+        ("How many units", "After all swaps", "True or false? Can you travel")
+    ):
+        return expanded.solve(prompt)
     question, *facts = prompt.splitlines()
     if question.startswith("Calculate"):
         tokens = re.findall(r"\d+|[-+*]", question)
@@ -44,7 +49,12 @@ def generate(n: int = 100, seed: int = 42, kind: str = "all") -> list[dict]:
         level = i // len(kinds) % 3
         key = f"{seed}:{typ}:{i // len(kinds)}"
         rng = random.Random(key)
-        if typ == "arithmetic":
+        extra = {}
+        if i // len(kinds) >= (34 if typ == "arithmetic" else 33):
+            key = "v2:" + key
+            family, prompt, gold = expanded.make(typ, level, random.Random(key))
+            extra["family"] = family
+        elif typ == "arithmetic":
             value = rng.randint(100, 9999)
             expr = str(value)
             for _ in range((1, 3, 5)[level]):
@@ -80,6 +90,7 @@ def generate(n: int = 100, seed: int = 42, kind: str = "all") -> list[dict]:
         assert recompute(prompt) == gold
         tasks.append(
             dict(
+                **extra,
                 task_id=key,
                 generator_seed=seed,
                 task_type=typ,

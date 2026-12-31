@@ -23,3 +23,29 @@ class GoldTests(unittest.TestCase):
             ),
             "B",
         )
+
+    def test_expansion(self):
+        tasks = generate(500)
+        self.assertEqual(tasks[:100], generate(100))
+        self.assertEqual(len({t["prompt"] for t in tasks}), 500)
+        self.assertEqual(len({t["task_id"] for t in tasks}), 500)
+        self.assertEqual([t for t in tasks if "family" in t], tasks[100:])
+        for t in tasks:
+            self.assertEqual(recompute(t["prompt"]), t["gold_answer"])
+
+    def test_new_examples(self):
+        self.assertEqual(
+            recompute(
+                "How many units remain from 42?\nReceive 2 boxes of 5 units.\nShip 3 boxes of 4 units."
+            ),
+            "40",
+        )
+        self.assertEqual(
+            recompute(
+                "After all swaps, position 2? A) 22 B) 44 C) 33 D) 11\nInitial items in positions 1 to 4: 11 22 33 44\nSwap positions 1 and 3.\nSwap positions 3 and 2."
+            ),
+            "D",
+        )
+        q = "True or false? Can you travel from 1 to 3?"
+        self.assertEqual(recompute(q + "\n2 -> 3\n1 -> 2"), "true")
+        self.assertEqual(recompute(q + "\n3 -> 2\n1 -> 2"), "false")

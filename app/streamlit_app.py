@@ -6,6 +6,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.task_generators import DATA, TYPES, LEVELS, recompute
+from src.expanded import DESCRIPTIONS
 from src.prompts import FRAMES, build
 
 st.set_page_config(page_title="Continuum", layout="wide")
@@ -20,6 +21,8 @@ def show_bank():
     st.caption(
         "Gold answers are computed in Python and kept out of model requests. Select a row to inspect the full question below."
     )
+    families = sorted({t.get("family", "Original") for t in tasks})
+    family = st.radio("Question family", ["All", *families], horizontal=True)
     a, b, c = st.columns([1, 1, 2])
     kind = a.selectbox("Task type", ["All", *TYPES])
     difficulty = b.selectbox("Difficulty", ["All", *LEVELS])
@@ -31,7 +34,8 @@ def show_bank():
     filtered = [
         t
         for t in tasks
-        if kind in ("All", t["task_type"])
+        if family in ("All", t.get("family", "Original"))
+        and kind in ("All", t["task_type"])
         and difficulty in ("All", t["difficulty"])
         and query in (t["task_id"] + " " + t["prompt"]).lower()
     ]
@@ -50,7 +54,7 @@ def show_bank():
         column_config={"Question": st.column_config.TextColumn(width="large")},
         on_select="rerun",
         selection_mode="single-row",
-        key=f"bank-{kind}-{difficulty}-{query}",
+        key=f"bank-{family}-{kind}-{difficulty}-{query}",
     )
     indexes = selection.selection.rows
     t = filtered[indexes[0] if indexes else 0]
@@ -70,7 +74,8 @@ def show_bank():
         else:
             right.error(f"Recomputed as {checked}")
         st.caption(
-            {
+            DESCRIPTIONS.get(t.get("family"))
+            or {
                 "logic": "The checker orders people from tallest to shortest and maps the requested rank to its option.",
                 "claim": "The checker reconstructs the height order and compares the two positions.",
                 "arithmetic": "The checker evaluates the nested integer operations from the innermost parentheses outward.",
@@ -104,15 +109,24 @@ with reports:
     table = pd.read_csv(folder / "aggregate_metrics.csv").set_index("condition")
     if table.valid.sum():
         st.subheader("Accuracy by condition")
-        st.caption("Valid means the response could be scored. Accuracy is correct answers divided by valid responses.")
+        st.caption(
+            "Valid means the response could be scored. Accuracy is correct answers divided by valid responses."
+        )
         for column, (condition, row) in zip(st.columns(len(table)), table.iterrows()):
             if row.valid:
                 correct = round(row.accuracy * row.valid)
-                column.metric(condition.replace("_", " ").title(), f"{row.accuracy:.2%}")
-                column.caption(f"{correct} correct of {int(row.valid)} valid · {int(row.attempted)} attempted")
+                column.metric(
+                    condition.replace("_", " ").title(), f"{row.accuracy:.2%}"
+                )
+                column.caption(
+                    f"{correct} correct of {int(row.valid)} valid · {int(row.attempted)} attempted"
+                )
             else:
                 column.metric(condition, "N/A")
-        st.bar_chart(table[["accuracy"]].mul(100).rename(columns={"accuracy":"Accuracy (%)"}), y_label="Accuracy (%)")
+        st.bar_chart(
+            table[["accuracy"]].mul(100).rename(columns={"accuracy": "Accuracy (%)"}),
+            y_label="Accuracy (%)",
+        )
     else:
         st.bar_chart(table[["parse_errors", "api_errors"]])
     st.subheader("All metrics")

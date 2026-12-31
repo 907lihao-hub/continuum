@@ -8,7 +8,7 @@ from src.task_generators import generate, save, TYPES, DATA
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser()
-    p.add_argument("--n-tasks", type=int, default=100)
+    p.add_argument("--n-tasks", type=int, default=500)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--task-type", choices=["all", *TYPES], default="all")
     return p
