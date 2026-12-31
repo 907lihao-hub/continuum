@@ -45,6 +45,10 @@ class MetricsTests(unittest.TestCase):
         ):
             self.assertAlmostEqual(result[key], 1)
         self.assertAlmostEqual(result["calibration_ece"], 0.3)
+        self.assertAlmostEqual(result["brier"], 0.34)
+        mixed = metrics([a, b, dict(b, confidence=0.799), c])
+        self.assertEqual(mixed["error_rate"], 2 / 3)
+        self.assertEqual(mixed["overconfidence_rate"], 1 / 3)
         self.assertIsNone(metrics([c])["accuracy"])
         delta = paired(
             {"solo": [a, b, c], "ai_observer": [dict(b, is_correct=True), c]}

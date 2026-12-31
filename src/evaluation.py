@@ -6,6 +6,8 @@ from pathlib import Path
 from .prompts import FRAMES
 from .task_generators import TYPES, LEVELS
 
+OVERCONFIDENCE_THRESHOLD = 0.8
+
 
 def mean(values):
     values = list(values)
@@ -37,7 +39,7 @@ def metrics(rows: list[dict]) -> dict:
         avg_confidence_correct=mean(r["confidence"] for r in correct),
         avg_confidence_incorrect=mean(r["confidence"] for r in errors),
         overconfidence_rate=mean(
-            r["confidence"] >= 0.8 and not r["is_correct"] for r in valid
+            r["confidence"] >= OVERCONFIDENCE_THRESHOLD and not r["is_correct"] for r in valid
         ),
         calibration_ece=ece / len(valid) if valid else None,
         brier=mean((r["confidence"] - r["is_correct"]) ** 2 for r in valid),

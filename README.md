@@ -105,3 +105,17 @@ The generator defaults to 500. The paid runner still defaults to 100. The origin
 Neutral-400.command collects only neutral_instruction_control using the saved task list and API settings from new-400-20261230-205419. It requires that local archive. No task generation is involved. Standard three-condition launchers remain unchanged. Previously recorded neutral attempts, including failures, are skipped on restart. The original three conditions are read-only.
 
 After collection, python3 experiments/four_condition.py can rebuild the analysis offline. In experiments/results/four-condition-400, merged.csv includes all attempts and results.csv restricts the sample to tasks with four valid responses. Both have JSONL equivalents. The Markdown report shows complete-case metrics, the original denominators, Cochran’s Q and six exact two-sided McNemar tests with Holm adjustment. Different prompt lengths, extra format instructions and later collection preclude isolating a causal oversight effect.
+
+## Confidence, errors and calibration
+
+An overconfident response is an **incorrect response with self-reported confidence at or above 0.80**. The boundary is inclusive. The threshold is an operational choice, not an empirically validated cutoff.
+
+- Error rate = incorrect answers / valid answers.
+- Overconfidence rate = incorrect answers with confidence ≥ 0.80 / valid answers.
+- High-confidence share of errors = incorrect answers with confidence ≥ 0.80 / incorrect answers. This is undefined if there are no errors.
+
+The first two measures are mathematically dependent. The overconfidence rate cannot exceed the error rate and equals it whenever all errors meet the cutoff. Do not count them as independent evidence. API and parsing failures are excluded from these denominators.
+
+The signed confidence gap is mean reported confidence minus accuracy, in percentage points. Brier score averages the squared difference between confidence and binary correctness. ECE averages absolute within-bin confidence gaps weighted by bin frequency, using [0, 0.1), …, [0.9, 1]. Brier measures overall probability error. ECE depends on the bins and can hide variation within them. Both are lower when forecasts better match outcomes. Compare correct and incorrect distributions separately to assess whether confidence distinguishes errors.
+
+After producing the complete four-condition dataset, install requirements and run `python experiments/confidence_report.py` offline. The dashboard displays the resulting report under Experiment results. The histogram uses one-percentage-point bins, omits empty bins and normalizes each outcome separately. The calibration diagram shows occupied bins only, with a dashed perfect-calibration reference. The right panel expands the highest bin. No interpolation is implied between sparse observations. Self-reported confidence alone cannot establish intent.

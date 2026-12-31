@@ -152,6 +152,15 @@ with reports:
         )
     else:
         st.bar_chart(table[["parse_errors", "api_errors"]])
+    if (folder / "confidence.md").exists():
+        st.markdown((folder / "confidence.md").read_text())
+        st.image(str(folder / "confidence.png"), use_container_width=True)
+        st.download_button(
+            "Download confidence distribution",
+            (folder / "confidence_distribution.csv").read_bytes(),
+            "confidence_distribution.csv",
+            "text/csv",
+        )
     st.subheader("All metrics")
     st.dataframe(table.T)
     rows = [json.loads(s) for s in (folder / "results.jsonl").read_text().splitlines()]
