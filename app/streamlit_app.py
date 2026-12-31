@@ -161,6 +161,15 @@ with reports:
             "confidence_distribution.csv",
             "text/csv",
         )
+    if (folder / "subgroups.md").exists():
+        with st.expander("Accuracy by question type and difficulty"):
+            st.markdown((folder / "subgroups.md").read_text())
+            st.download_button(
+                "Download all pairwise tests",
+                (folder / "subgroup_pairs.csv").read_bytes(),
+                "subgroup_pairs.csv",
+                "text/csv",
+            )
     st.subheader("All metrics")
     st.dataframe(table.T)
     rows = [json.loads(s) for s in (folder / "results.jsonl").read_text().splitlines()]
