@@ -80,13 +80,25 @@ def table(rows):
     return lines
 
 
-def analyze():
+def analyze(folder=REPORT, recovered=()):
     s, tasks, original = baseline()
     neutral = read(OUT / "results.jsonl")
     validate(neutral, tasks, s["config"], [NEUTRAL])
     if neutral != [score(r) for r in read(OUT / "raw.jsonl")]:
         raise ValueError("Neutral raw and parsed records disagree")
     data = {(r["task_id"], r["condition"]): r for r in original + neutral}
+    for replacement in recovered:
+        key = replacement["task_id"], replacement["condition"]
+        prior = data[key]
+        if prior["is_correct"] is not None or any(
+            prior[k] != replacement[k]
+            for k in ("request_prompt", "config", "prompt", "gold_answer")
+        ):
+            raise ValueError(
+                "Recovery would overwrite a valid response or change the request"
+            )
+        if replacement["is_correct"] is not None:
+            data[key] = replacement
     for r in data.values():
         if r["is_correct"] is not None:
             if (
@@ -102,13 +114,13 @@ def analyze():
     ]
     if not complete:
         raise ValueError("No complete blocks")
-    REPORT.mkdir(exist_ok=True)
+    folder.mkdir(exist_ok=True)
 
     def flatten(ids):
         return [data[i, c] for i in ids for c in CONDITIONS]
 
-    save_rows(REPORT, "merged", flatten(tasks))
-    save_rows(REPORT, "results", flatten(complete))
+    save_rows(folder, "merged", flatten(tasks))
+    save_rows(folder, "results", flatten(complete))
 
     def summarize(ids, conditions):
         result = []
@@ -125,12 +137,12 @@ def analyze():
 
     paired = summarize(complete, CONDITIONS)
     full = summarize(tasks, CONDITIONS)
-    write_csv(REPORT / "aggregate_metrics.csv", paired)
-    write_csv(REPORT / "all_attempts_metrics.csv", full)
+    write_csv(folder / "aggregate_metrics.csv", paired)
+    write_csv(folder / "all_attempts_metrics.csv", full)
     blocks = [[int(data[i, c]["is_correct"]) for c in CONDITIONS] for i in complete]
     q, p, pairs = tests(blocks)
-    write_csv(REPORT / "mcnemar.csv", pairs)
-    (REPORT / "cochran.json").write_text(
+    write_csv(folder / "mcnemar.csv", pairs)
+    (folder / "cochran.json").write_text(
         json.dumps(dict(n=len(blocks), Q=q, df=3, p=p), indent=2)
     )
     lines = [
@@ -184,8 +196,21 @@ def analyze():
         "",
         "The merged files include every attempt. The results files contain only the complete paired sample. Both are keyed by task_id and condition.",
     ]
+    if recovered:
+        lines[0] += " after recovery"
+        lines.insert(
+            2,
+            "Recovered responses were collected later. Cost and latency describe the selected responses only. Original failed attempts remain archived separately.\n",
+        )
+        lines = [
+            line.replace(
+                "Original three conditions with their original denominators",
+                "Three initial conditions after recovery, before matching",
+            )
+            for line in lines
+        ]
     report = "\n".join(lines) + "\n"
-    (REPORT / "summary.md").write_text(report)
+    (folder / "summary.md").write_text(report)
     print(report)
 
 
