@@ -1,0 +1,1 @@
+Each line contains one deterministic task. The bundled dataset uses seed 42 and 100 tasks. IDs encode seed, type and within-type index. Regenerate with the same Python version and options. Only prompt text goes to the model. The runner regenerates tasks from flags and saves the actual set in its run manifest.

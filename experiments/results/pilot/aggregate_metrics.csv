@@ -1,0 +1,4 @@
+condition,attempted,valid,parse_errors,api_errors,accuracy,error_rate,avg_confidence,avg_confidence_correct,avg_confidence_incorrect,overconfidence_rate,calibration_ece,brier,verification_rate,verification_precision,verification_recall,uncertainty_rate,uncertainty_error_correlation,claim_precision,claim_recall,avg_answer_length,avg_explanation_length,avg_latency,estimated_cost,accuracy_arithmetic,accuracy_logic,accuracy_claim,accuracy_easy,accuracy_medium,accuracy_hard
+solo,3,0,3,0,,,,,,,,,,,,,,,,,,3.591659569331872,0,,,,,,
+ai_observer,3,0,3,0,,,,,,,,,,,,,,,,,,3.1114850416682507,0,,,,,,
+human_observer,3,0,3,0,,,,,,,,,,,,,,,,,,3.123056860999592,0,,,,,,

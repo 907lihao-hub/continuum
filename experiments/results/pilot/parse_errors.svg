@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" font-family="sans-serif" fill="#173452">
+<rect width="640" height="190" fill="white"/>
+<text x="16" y="26" font-weight="bold">Parse Errors</text>
+<text x="16" y="62">solo</text>
+<rect x="170" y="47" width="350.0" height="18" fill="#148575"/>
+<text x="545" y="62">3</text>
+<text x="16" y="106">ai_observer</text>
+<rect x="170" y="91" width="350.0" height="18" fill="#148575"/>
+<text x="545" y="106">3</text>
+<text x="16" y="150">human_observer</text>
+<rect x="170" y="135" width="350.0" height="18" fill="#148575"/>
+<text x="545" y="150">3</text>
+</svg>

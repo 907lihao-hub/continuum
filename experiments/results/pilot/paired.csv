@@ -1,0 +1,4 @@
+reference,comparison,matched,accuracy_difference,gains,losses
+solo,ai_observer,0,,0,0
+solo,human_observer,0,,0,0
+ai_observer,human_observer,0,,0,0
