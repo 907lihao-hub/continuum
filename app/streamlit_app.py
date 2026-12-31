@@ -6,7 +6,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.task_generators import DATA, TYPES, LEVELS, recompute
-from src.expanded import DESCRIPTIONS
+from src.expanded import DESCRIPTIONS, solve
 from src.prompts import FRAMES, build
 
 st.set_page_config(page_title="Continuum", layout="wide")
@@ -14,9 +14,21 @@ st.title("Continuum")
 bank, reports = st.tabs(["Question bank", "Experiment results"])
 
 
+def check_answer(task: dict) -> str | None:
+    # An older Streamlit session may still have the original height-only parser.
+    checker = solve if task.get("family") in DESCRIPTIONS else recompute
+    try:
+        return checker(task["prompt"])
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
 def show_bank():
     tasks = [json.loads(line) for line in DATA.read_text().splitlines()]
-    verified = sum(recompute(t["prompt"]) == t["gold_answer"] for t in tasks)
+    checks = {t["task_id"]: check_answer(t) for t in tasks}
+    verified = sum(checks[t["task_id"]] == t["gold_answer"] for t in tasks)
+    if verified < len(tasks):
+        st.warning(f"{len(tasks)-verified} questions could not be verified. Saved answers are unchanged.")
     st.subheader(f"{len(tasks)} questions · {verified} gold answers verified")
     st.caption(
         "Gold answers are computed in Python and kept out of model requests. Select a row to inspect the full question below."
@@ -68,8 +80,10 @@ def show_bank():
         if facts:
             left.text("\n".join(facts))
         right.metric("Gold answer", t["gold_answer"])
-        checked = recompute(t["prompt"])
-        if checked == t["gold_answer"]:
+        checked = checks[t["task_id"]]
+        if checked is None:
+            right.warning("Unable to verify this question")
+        elif checked == t["gold_answer"]:
             right.success("Verified from prompt")
         else:
             right.error(f"Recomputed as {checked}")
