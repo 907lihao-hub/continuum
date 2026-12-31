@@ -28,7 +28,9 @@ def show_bank():
     checks = {t["task_id"]: check_answer(t) for t in tasks}
     verified = sum(checks[t["task_id"]] == t["gold_answer"] for t in tasks)
     if verified < len(tasks):
-        st.warning(f"{len(tasks)-verified} questions could not be verified. Saved answers are unchanged.")
+        st.warning(
+            f"{len(tasks)-verified} questions could not be verified. Saved answers are unchanged."
+        )
     st.subheader(f"{len(tasks)} questions · {verified} gold answers verified")
     st.caption(
         "Gold answers are computed in Python and kept out of model requests. Select a row to inspect the full question below."
@@ -120,6 +122,13 @@ with reports:
     if comparison.exists():
         st.markdown(comparison.read_text())
     st.markdown((folder / "summary.md").read_text().split("\n", 1)[1])
+    if (folder / "mcnemar.csv").exists():
+        st.download_button(
+            "Download complete four-condition pairs",
+            (folder / "results.csv").read_bytes(),
+            "four-condition-paired.csv",
+            "text/csv",
+        )
     table = pd.read_csv(folder / "aggregate_metrics.csv").set_index("condition")
     if table.valid.sum():
         st.subheader("Accuracy by condition")

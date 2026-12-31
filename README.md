@@ -99,3 +99,9 @@ python experiments/analyze_results.py --run-id new400
 ```
 
 The generator defaults to 500. The paid runner still defaults to 100. The original OpenAI-Full.command keeps the 100-question answer-first protocol. Explanation-First.command replays a specific historical baseline and requires its local results. Individual experiment records are excluded from Git.
+
+## Neutral control extension
+
+Neutral-400.command collects only neutral_instruction_control using the saved task list and API settings from new-400-20261230-205419. It requires that local archive. No task generation is involved. Standard three-condition launchers remain unchanged. Previously recorded neutral attempts, including failures, are skipped on restart. The original three conditions are read-only.
+
+After collection, python3 experiments/four_condition.py can rebuild the analysis offline. In experiments/results/four-condition-400, merged.csv includes all attempts and results.csv restricts the sample to tasks with four valid responses. Both have JSONL equivalents. The Markdown report shows complete-case metrics, the original denominators, Cochran’s Q and six exact two-sided McNemar tests with Holm adjustment. Different prompt lengths, extra format instructions and later collection preclude isolating a causal oversight effect.

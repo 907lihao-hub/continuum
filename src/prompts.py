@@ -11,5 +11,10 @@ uncertainty (string, empty if none), needs_verification (boolean indicating
 whether another reviewer should check your answer)."""
 
 
+NEUTRAL = "neutral_instruction_control"
+NEUTRAL_FRAME = "Solve the following problem. Before answering, organize your response carefully and check that your final answer matches the requested format."
+
+
 def build(condition: str, task: dict) -> str:
-    return f"{FRAMES[condition]} {FORMAT}\n\n{task['prompt']}"
+    frame = NEUTRAL_FRAME if condition == NEUTRAL else FRAMES[condition]
+    return f"{frame} {FORMAT}\n\n{task['prompt']}"
